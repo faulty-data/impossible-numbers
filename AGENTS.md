@@ -48,18 +48,40 @@ That last line should print one flag. If it does, the install works.
 
 ## Checking one paper
 
-**If the paper has XML** (open-access papers in PubMed Central do), run both screens on the file:
+Checking one paper is free and needs no API key. Nothing in this section uses one.
+
+**Getting the paper.** Work out which of these you have:
+
+- *A PubMed Central id (like PMC1234567) or a link to the paper on PubMed Central.* Download the paper's XML from
+  `https://pmc-oa-opendata.s3.amazonaws.com/PMC1234567.1/PMC1234567.1.xml`, with the paper's own id in both places.
+  The `.1` is the version: also try `.2`, `.3` and `.4`, and keep the highest that exists ("not found" for a
+  higher version is normal; do not keep the error page as a file). Save it in a folder
+  named `work`. The person's request to check this paper covers downloading this one file; tell them what you
+  downloaded.
+- *Some other link, a DOI or a title.* Look for the paper on PubMed Central (pmc.ncbi.nlm.nih.gov). If it is there,
+  use its id as above. If it is not, or the address above answers "not found" (the paper is not open access), ask
+  the person for the PDF.
+- *A PDF or a picture.* Use the typing route below.
+
+**If the paper has XML**, run both screens on the file:
 
 ```
 python -m jats_screens paper.xml
 python -m text_check scan paper.xml
 ```
 
-The first prints one line per flag. The second prints one line of JSON per result: report those whose `status` is
-not `consistent`. Then, for each flag, open the paper and find the row. Report, flag by flag, whether the numbers
+The first prints one line per flag; the README explains the code each line starts with. Run it again with `--json`
+to get the working behind each flag, and report that working rather than doing the division yourself. The second
+prints one line of JSON per result: report those whose `status` is `inconsistent` or `gross` as flags, and those
+whose `status` is `skip` as not tested, with the `reason`. Then, for each flag, open the paper (the XML you
+downloaded, and the PDF if you have it) and find the row. Report, flag by flag, whether the numbers
 the program used are the ones printed, in the columns the program assumed. Layout misreads are common (a p value
-that belongs to a different comparison, a column headed "t" that holds something else). You report what you see;
-the person decides what to make of it.
+that belongs to a different comparison, a column headed "t" that holds something else). A `C` flag does not
+depend on which group size the line shows: it means no whole group size fits, so a row total in place of a column
+total does not explain it. If the program seems to have taken a number from the wrong place, say so
+plainly beside the flag: that is reporting a misread, not clearing the flag. You report what you see; the person
+decides what to make of it. The screen says how many rows it tested but not which, so do not describe an unflagged
+number as checked.
 
 **If you only have a PDF or a picture of a table**, type the table into the JSON format described in
 [docs/table-format.md](docs/table-format.md):
@@ -68,7 +90,8 @@ the person decides what to make of it.
    interval into `ci_low` and `ci_high`. Use the same row and column labels in both typings.
 2. Copy the table's notes word for word into `quote`, and set only the note fields those words support.
 3. Do it a second time from scratch, without looking at your first file (better: have a second session or the
-   person do it), and save it under another name.
+   person do it), and save it under another name. If both typings are your own, tell the person so: the two are
+   then not independent, and a misreading you made twice would pass.
 4. Run `python -m table_check check first.json second.json`.
 5. Report the output: what was tested, what was skipped and why, and each flag with the arithmetic the program
    printed. If everything was skipped, say that nothing was checked, and look again at how you typed the table:
@@ -80,7 +103,10 @@ the person decides what to make of it.
 
 The full list of re-checks and innocent readings is in [docs/rechecks.md](docs/rechecks.md). The steps you can run
 without spending money are 1 to 4, 6 to 8, 10 and 12 (6 to 10 through a lead file, see
-[docs/lead-format.md](docs/lead-format.md)). Step 9 sends the paper's DOI to Crossref and OpenAlex: ask the person
+[docs/lead-format.md](docs/lead-format.md)). The lead-file steps need the paper's XML and a rule that fits the
+kind of flag; the rules are listed in that file, and not every kind of flag has one. When a step cannot be run for
+this paper or this flag, say which and why. Do not let the person think it was done. Step 9 sends the paper's
+DOI to Crossref and OpenAlex: ask the person
 first. Step 5 costs money. Report which readings were tried, which fit, and which could not be tried.
 
 Give them this list each time:
@@ -93,7 +119,7 @@ Give them this list each time:
 
 ## Checking many papers
 
-The full pipeline is described in the README under "The whole pipeline". It needs a protocol that the person writes,
+The full pipeline is described in [docs/pipeline.md](docs/pipeline.md). It needs a protocol that the person writes,
 freezes and posts publicly before any real paper is read, and it spends money on model calls. Do not start it, and
 do not change `protocol/`, without the person's clear go-ahead and a dollar budget they name.
 

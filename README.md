@@ -1,6 +1,7 @@
 # Impossible numbers
 
-Programs that read the numbers printed in a research paper and report the ones that cannot all be true at once.
+Free, open-source programs that read the numbers printed in a research paper and report the ones that cannot all be
+true at once.
 
 Examples of what they catch:
 
@@ -15,7 +16,35 @@ Examples of what they catch:
 the page. It says nothing about why the numbers disagree, and it is not a finding until a person has checked it
 against the printed page. Many flags turn out to be explained by how a table was laid out or read.
 
-## Start here (five minutes)
+## Quickest way: hand it to your AI
+
+Checking a paper is free. You need no API key, and there is nothing to sign up for or pay for here.
+
+You need an AI assistant that can run programs on your computer, such as Claude Code, Codex or Cursor. A plain chat
+window that cannot run programs will not do: it can read these files but cannot run them, so it would be guessing.
+The computer needs Python 3.13 or later; your assistant can tell you whether it is there.
+
+Open your assistant in a new, empty folder and paste this, with your paper on the last line:
+
+```
+Download https://github.com/faulty-data/impossible-numbers into this folder
+(git clone, or the ZIP from the green Code button).
+Read AGENTS.md in it and follow it exactly.
+Then check this paper for numbers that cannot all be true as printed:
+PASTE A LINK TO THE PAPER, ITS PUBMED CENTRAL ID (LIKE PMC1234567), OR THE PATH TO ITS PDF
+```
+
+What happens next:
+
+1. The assistant asks before it installs anything, then sets the programs up (a minute or two).
+2. It gets the paper. Open-access papers in PubMed Central are quickest: it downloads the paper's data file and the
+   check takes seconds. For any other paper it types the tables out from your PDF, twice, and checks those.
+3. It reports each flag, the arithmetic behind it, and what it could not check.
+4. **You** then look at each flagged number on the page of the paper. See [Your responsibility](#your-responsibility).
+
+## Or do it yourself
+
+### Install (five minutes)
 
 Needs Python 3.13 or later (tested on Windows, macOS and Linux with Python 3.13, 3.14 and 3.15). Download this
 repository, open a terminal in its folder, then:
@@ -53,15 +82,18 @@ of typed tables and XML files.
 
 Run the tests (about 5,500; ten to twenty minutes) with `python -m pytest -q`. They need the `[all]` install.
 
-Using an AI assistant? Point it at [AGENTS.md](AGENTS.md).
+### Check a paper that is in PubMed Central (free, seconds)
 
-## Three ways to check one paper, quickest first
+Open-access papers in PubMed Central come with a data file (XML) that the programs read directly. Find the paper at
+pmc.ncbi.nlm.nih.gov; its id looks like PMC1234567. Download its XML by putting that id, twice, into this address
+(the `.1` is the version; if a paper has been revised, `.2` or `.3` may also exist, and the highest is the newest):
 
-### 1. Screen a paper's XML (free, seconds)
+```
+https://pmc-oa-opendata.s3.amazonaws.com/PMC1234567.1/PMC1234567.1.xml
+```
 
-Open-access papers in PubMed Central can be downloaded as XML. Find the paper at pmc.ncbi.nlm.nih.gov; its id looks
-like PMC1234567. On Mac or Linux, `harvest_tools/influence/s3get.sh 1234567` fetches one into `work/xml/`; otherwise
-use PubMed Central's open-access download service. Then:
+Save it as `paper.xml`. On Mac or Linux, `harvest_tools/influence/s3get.sh 1234567` does the same and saves into
+`work/xml/`. Then run both screens. Try them first on the made-up paper that comes with the programs:
 
 ```
 python -m jats_screens examples/paper-with-errors.xml
@@ -70,13 +102,32 @@ python -m text_check scan examples/paper-with-errors.xml
 
 The first reads the tables: t or z against p, a 95% interval against p, a ratio outside its own interval, means and
 counts against p, impossible means and percentages, and rows copied between tables. It prints one line per flag.
+Each line starts with a short code:
+
+| Code | What does not fit |
+|---|---|
+| `TP` | A t or z value and the p printed beside it |
+| `CI` | A 95% interval and its p, or an estimate outside its own interval |
+| `T`, `D` | Group means (with a printed t, or by their difference) and the printed p |
+| `X` | Group counts and the printed p |
+| `C` | A count and its percentage: no whole group size, up to all the table's groups added together, gives that percentage for that count. `cell 13 (54.5)` means the cell printed "13 (54.5)"; `n` is the group size in the nearest heading |
+| `G` | A mean that no whole number of people could give |
+| `S` | A standard deviation impossible for that mean |
+| `DUP` | Rows of numbers repeated between two tables |
+
+`(over)` means the printed p claims more than the numbers give; `(under)` means less. Add `--json` to see the working
+behind each flag (for a `C` flag, `at_n` is the percentage the count would be of `n`, and `dmax` is the largest
+group size tried: all the table's groups added together). The screen picks columns and group sizes by pattern, so check on the page that it picked the
+right ones. The last line counts the rows tested; it does not list them, so an unflagged number is not proof that
+it was tested.
 
 The second reads the abstract and running text: every result written like `t(28) = 2.10, p = .045` is recomputed
 from its own numbers. It prints one line of JSON per result. Look at `"status"`: `consistent` means the numbers
-fit; anything else (`inconsistent`, `gross`) means they do not, and `"reason"` says how. `gross` means the
-recomputed p is on the other side of .05.
+fit; `inconsistent` and `gross` mean they do not (`gross`: the recomputed p is on the other side of .05); `skip`
+means the result was not tested, and `"reason"` says why (for example `no_df`: no degrees of freedom printed;
+`adjusted`: the p is an adjusted one).
 
-### 2. Type a table and check it (free, minutes)
+### Check any other paper: type a table (free, minutes)
 
 Type the table into a small JSON file, exactly as printed, and run:
 
@@ -101,8 +152,9 @@ becoming a flag. The file format, with worked examples, is in [docs/table-format
 Reading the output:
 
 - `relations tested: N` counts the comparisons made. `skipped (label): N` counts comparisons not made, with a short
-  label for why (for example `missing_cell`, or `no_convention`: the notes do not say what a number is). A skip is
-  never a flag. If everything was skipped, nothing was checked: look again at how the table was typed.
+  label for why (for example `missing_cell`; `no_convention`: the notes do not say what a number is;
+  `dist_unknown_under`: without the degrees of freedom, whether a result deserved more stars cannot be tested). A
+  skip is never a flag. If everything was skipped, nothing was checked: look again at how the table was typed.
 - `FLAG` lines give the cells, then the arithmetic, then the full working.
 - `held` means the table has so many failures that a misreading of the table is the likelier explanation.
 - `rests on the loosened reading: ...` names an assumption the check made that the notes did not state.
@@ -111,42 +163,20 @@ Reading the output:
 Rules the code follows: every doubt goes the paper's way; only what the table's own notes explain is tested, and
 every skip is counted.
 
-### 3. The whole pipeline, for many papers (uses a language model; costs money)
+## Checking hundreds of papers
 
-This is the route for checking hundreds of papers without typing anything. It needs the `[all]` install, a Chrome or
-Chromium browser for one step (making practice pages), and your own Anthropic API key. In order:
-
-1. **Write your protocol.** `protocol/protocol.toml` and the lists beside it are examples. Replace every placeholder
-   (each is marked), refresh each `*_sha256` value the file pins (the file's comments say how), set
-   `status = "FROZEN"`, and run `python -m table_check freeze-protocol`. Post the frozen file somewhere public and
-   run `python -m table_check record-posting URL`. The pipeline refuses to read real papers until this is done, so
-   that nobody, you included, can tune the rules after seeing results. Any later change to the protocol or the code
-   needs a new freeze.
-2. **Measure before you trust.** `python -m table_check synth OUT --n 200 --honest 5` writes made-up tables with
-   known answers (add `--no-render` to skip the page pictures, which need Chrome); `python -m table_check calibrate
-   OUT/truth --perfect` scores the arithmetic on them. The `calibration-*` and `calibrate-*` commands do the same
-   for the model reading on papers with known answers.
-3. **Draw and download papers.** `corpus-harvest`, `corpus-harvest-pool2/3/4`, `corpus-sample`, `corpus-download`,
-   `corpus-batch`, `corpus-hand-list`, `corpus-import`, `corpus-verify`. Open-licence (Creative Commons) papers
-   only; the licence is recorded per paper and read again from the PDF. Downloads obey robots.txt and are paced.
-   `python -m cited_order` draws batches most-cited first (see [docs/cited-order.md](docs/cited-order.md)).
-4. **Read the tables.** `cut-tables` finds each table on its page; `route-tables` sorts them; `transcribe --tables`
-   has a model type each table twice, independently. These need the environment variable `ANTHROPIC_API_KEY` and
-   `--budget DOLLARS`. Run with `--dry-run` first: it prints the calls and their worst-case cost and calls nothing.
-   Every call is priced in a ledger, the run pauses at 80% of the budget and stops at 100%.
-5. **Check.** `python -m table_check run PAIRS RESULTS --real-papers` runs the arithmetic on the agreed tables.
-6. **Confirm each flag.** `python -m table_check verify` re-reads the flagged cells blind from the page, looks for a
-   published correction and reads the paper for an innocent explanation; `key-results` sorts flags by whether the
-   abstract or conclusions rest on them. `python -m lead_tools.phone_page` then builds a page of picture crops,
-   with the numbers boxed, for a person to compare with the PDF.
-
-The folders these commands pass along: a **corpus** folder (the paper list, licences and PDFs), a **tables** folder
-(page crops of each table), a **pairs** folder (two typed files per table), and a **results** folder (a summary, one
-outcome per table, one page per flag, and the spending ledger).
+There is a full pipeline for checking hundreds of papers without typing anything. It is the only part that needs an
+API key and costs money, and nothing above depends on it. It has its own page:
+[docs/pipeline.md](docs/pipeline.md).
 
 `python -m table_check -h` lists every command, and each has its own `-h`.
 
 ## Every avenue is tried before a flag counts
+
+The quick checks above are the first step, not the last. A flag from them is a reason to look, and the steps below
+are how it is tested before it counts. Not every step can be run on every flag: the two-source check, the second
+recomputation and the innocent readings need the paper's XML and a rule for that kind of flag (the rules are listed
+in [docs/lead-format.md](docs/lead-format.md)), and the blind re-read costs money. Say which steps were not run.
 
 The tools are built to look for reasons a flag is *wrong*: two independent readings, the most lenient reading the
 notes allow, a blind re-read, a second recomputation, 55 named innocent readings (one-sided tests, other tests,
