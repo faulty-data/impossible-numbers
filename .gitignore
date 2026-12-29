@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+build/
+*.egg-info/
+/work/
+/out/
+/synth_out/
+/corpus_out/
+/tables_out/
+/calibration_out/
+protocol/FROZEN.json

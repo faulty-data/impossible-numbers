@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Archiving and Interchange DTD v1.1 20151215//EN" "JATS-archivearticle1.dtd">
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article">
+  <front>
+    <article-meta>
+      <article-id pub-id-type="doi">10.5555/example.4</article-id>
+      <abstract>
+        <p>Groups differed, t(28) = 2.10, p = .045.</p>
+      </abstract>
+    </article-meta>
+  </front>
+  <body>
+    <sec>
+      <title>Methods</title>
+      <p>All tests were one-tailed.</p>
+    </sec>
+    <sec>
+      <title>Results</title>
+      <p>Groups differed, t(28) = 2.10, p = .045.</p>
+      <p>An effect, F(1, 120) = 4.00, p = .048.</p>
+    </sec>
+  </body>
+</article>

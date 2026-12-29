@@ -1,0 +1,17 @@
+{
+  "paper_id": "EXAMPLE",
+  "table_id": "T3",
+  "kind": "descriptive",
+  "notes": {
+    "quote": "Female is coded 1 for women and 0 for men. N = 500 for every variable.",
+    "n": 500,
+    "n_scope": "all_rows",
+    "binary_rows": {"Female": "Female is coded 1 for women and 0 for men."}
+  },
+  "cells": [
+    ["Female", "All", "mean", "0.52"],
+    ["Female", "All", "sd", "0.91"],
+    ["Age", "All", "mean", "41.3"],
+    ["Age", "All", "sd", "12.7"]
+  ]
+}

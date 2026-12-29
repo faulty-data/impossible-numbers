@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article">
+  <front>
+    <article-meta>
+      <article-id pub-id-type="doi">10.5555/example.2</article-id>
+    </article-meta>
+  </front>
+  <body>
+    <sec>
+      <title>Results</title>
+      <p>t(28) = 2.10, p = .045</p>
+      <table-wrap id="tab1">
+        <label>Table 1</label>
+        <table>
+          <tbody>
+            <tr><td>t(30) = 9.99, p = .5</td></tr>
+          </tbody>
+        </table>
+      </table-wrap>
+      <fig id="fig1">
+        <label>Fig 1</label>
+        <caption>
+          <p>F(1, 20) = 9.99, p = .5</p>
+        </caption>
+      </fig>
+      <table-wrap id="tab2">
+        <label>Table 2</label>
+        <table>
+          <tbody>
+            <tr><td>value</td></tr>
+          </tbody>
+        </table>
+        <table-wrap-foot>
+          <fn><p>z = 9.99, p = .5</p></fn>
+        </table-wrap-foot>
+      </table-wrap>
+    </sec>
+  </body>
+</article>

@@ -1,0 +1,74 @@
+# The words that mark a paper's data as American, for the optional "this country first" order of a sample (a word list for the United States; write your own for another country).
+# A paper is "us" when its title or abstract holds a word of [us] (after [masks] are taken out and
+# [[us_unless]] applied), even when another country is named too; "not_us" when it holds only words of
+# [other]; "unclear" otherwise. "unclear" and "not_us" are sampled after "us", in the same seeded order.
+# Matching is by whole word and case-sensitive; a text with no lowercase letter is matched without case,
+# except for words written wholly in capitals (US, UCR, GSS ...). Changing this file is a new version:
+# its checksum is pinned in protocol.toml under [us_priority].
+
+[list]
+version = "1"
+
+[us]
+terms = [
+  "US", "U.S.", "USA", "U.S.A.", "United States", "America", "American", "Americans",
+  "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
+  "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky",
+  "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri",
+  "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York",
+  "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island",
+  "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia",
+  "Washington State", "West Virginia", "Wisconsin", "Wyoming",
+  "New England", "District of Columbia", "Washington, DC", "Washington, D.C.", "Washington DC", "Washington D.C.",
+  "New York City", "Los Angeles", "Chicago", "Houston", "Philadelphia", "Phoenix", "San Antonio",
+  "San Diego", "Dallas", "Austin", "Fort Worth", "Jacksonville", "Indianapolis", "San Francisco",
+  "Seattle", "Denver", "Nashville", "Oklahoma City", "El Paso", "Boston", "Portland", "Las Vegas",
+  "Detroit", "Memphis", "Louisville", "Baltimore", "Milwaukee", "Albuquerque", "Tucson", "Fresno",
+  "Sacramento", "Kansas City", "Atlanta", "Miami", "Minneapolis", "St. Louis", "Pittsburgh",
+  "Cincinnati", "Cleveland", "New Orleans", "Oakland",
+  "Add Health", "National Longitudinal Study of Adolescent to Adult Health",
+  "NLSY", "NLSY79", "NLSY97", "National Longitudinal Survey of Youth",
+  "NCVS", "National Crime Victimization Survey", "UCR", "Uniform Crime Report", "Uniform Crime Reports",
+  "NIBRS", "National Incident-Based Reporting System", "GSS", "General Social Survey",
+  "PSID", "Panel Study of Income Dynamics", "NSDUH", "National Survey on Drug Use and Health",
+  "Monitoring the Future", "Fragile Families", "Future of Families and Child Wellbeing Study",
+  "American Community Survey", "Bureau of Justice Statistics", "Federal Bureau of Investigation", "FBI",
+]
+
+[other]
+terms = [
+  "Canada", "Canadian", "Mexico", "Mexican", "United Kingdom", "UK", "U.K.", "Britain", "British",
+  "England", "Scotland", "Scottish", "Wales", "Welsh", "Ireland", "Irish", "Australia", "Australian",
+  "New Zealand", "Germany", "German", "France", "French", "Netherlands", "Dutch", "Belgium", "Belgian",
+  "Sweden", "Swedish", "Norway", "Norwegian", "Denmark", "Danish", "Finland", "Finnish", "Iceland",
+  "Spain", "Spanish", "Portugal", "Portuguese", "Italy", "Italian", "Greece", "Greek", "Switzerland",
+  "Swiss", "Austria", "Austrian", "Poland", "Polish", "Czech", "Hungary", "Hungarian", "Russia",
+  "Russian", "Ukraine", "Ukrainian", "Turkey", "Turkish", "Israel", "Israeli", "Iran", "Iranian",
+  "China", "Chinese", "Hong Kong", "Taiwan", "Japan", "Japanese", "Korea", "Korean", "India",
+  "Pakistan", "Bangladesh", "Indonesia", "Malaysia", "Singapore", "Philippines", "Thailand", "Vietnam",
+  "Nigeria", "Ghana", "Kenya", "South Africa", "Ethiopia", "Uganda", "Egypt", "Brazil", "Brazilian",
+  "Argentina", "Chile", "Chilean", "Colombia", "Colombian", "Peru", "Ecuador", "Jamaica", "Trinidad",
+  "Tbilisi", "Europe", "European",
+]
+
+[masks]
+terms = [
+  "Latin America", "Latin American", "Latin Americans", "South America", "South American",
+  "Central America", "Central American", "North America", "North American", "Pan-American", "Pan American",
+  "American Journal of", "American Sociological", "American Society of", "American Psychological",
+  "American Psychiatric", "American Medical Association", "American Academy of", "American Bar Association",
+  "American Economic", "American Political Science", "American Statistical", "American Educational Research",
+  "American Public Health Association", "Population Association of America",
+]
+
+[[us_unless]]
+term = "Georgia"
+unless = ["Tbilisi", "Caucasus", "Abkhazia", "South Ossetia", "post-Soviet", "Republic of Georgia", "Georgian"]
+
+[[us_unless]]
+term = "General Social Survey"
+unless = ["Canada", "Canadian", "Statistics Canada", "Japan", "Japanese", "Korea", "Korean", "Taiwan", "Australia", "Australian", "European"]
+
+[[us_unless]]
+term = "GSS"
+unless = ["Canada", "Canadian", "Statistics Canada", "Japan", "Japanese", "Korea", "Korean", "Taiwan", "Australia", "Australian", "European", "JGSS", "KGSS", "CGSS"]

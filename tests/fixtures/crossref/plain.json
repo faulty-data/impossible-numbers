@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message-version": "1.0.0",
+ "message": {
+  "DOI": "10.5555/example.plain",
+  "type": "journal-article",
+  "title": [
+   "A made-up paper with no notice"
+  ],
+  "container-title": [
+   "Journal of Examples"
+  ],
+  "publisher": "Example Publisher",
+  "prefix": "10.5555",
+  "member": "0",
+  "author": [
+   {
+    "given": "A.",
+    "family": "Example",
+    "sequence": "first",
+    "affiliation": []
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2015,
+     1,
+     1
+    ]
+   ]
+  },
+  "URL": "https://doi.org/10.5555/example.plain",
+  "ISSN": [
+   "0000-0000"
+  ],
+  "relation": {},
+  "score": 1,
+  "reference-count": 0,
+  "is-referenced-by-count": 0,
+  "subject": []
+ }
+}

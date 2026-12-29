@@ -1,0 +1,179 @@
+# EXAMPLE PROTOCOL. Every setting the pipeline reads is in this file and the files it names.
+# The thresholds ([params]) and the models ([models]) are working values. The pools, journals, phrases and topics
+# are placeholders: replace them with what you want to check before you freeze.
+#
+# How it is used:
+#   1. Edit this file and the lists beside it. Update each *_sha256 below when you change a list
+#      (python -m table_check fingerprint and sha256sum give the values).
+#   2. Change status below to "FROZEN" (the freeze refuses any file that still holds the word in capitals
+#      that marks an unfinished protocol), then run: python -m table_check freeze-protocol
+#   3. Post the frozen file somewhere public and run: python -m table_check record-posting URL
+#   Real papers are only read under a frozen, posted protocol. `python -m table_check check` needs neither; every other command wants the frozen record.
+#   The freeze refuses while the word in capitals at step 2 is anywhere in the file, and every placeholder below
+#   carries it, so replace each one. A frozen record also pins the code: after any change to the code or to this
+#   file, freeze again (a new version).
+
+[protocol]
+version = "0.1-example"
+status = "DRAFT"
+sampling_rule = """
+DRAFT: describe here, or in a document you pin, how papers are drawn: the [corpus], [calibration], [us_priority], [hand],
+[pool2], [pool3] and [pool4] tables and the [[topic]] list of this file.
+"""
+checks = """
+The five table checks with the [params] table of this file, and the further checks whose code is pinned in [code].
+"""
+confirmed_means = """
+DRAFT: describe here what a confirmed flag means and which steps it has passed.
+"""
+gates = """
+DRAFT: describe here the measured results each step must reach before real papers are read.
+"""
+
+[params]
+eps = 1e-9
+exception_min_flags = 3
+exception_min_share = 0.5
+exception_min_flags_for_share = 2
+coherence_max_relation_failures = 1
+default_significance_line = 0.05
+gate1_min_hit_rate = 0.80
+wilson_z = 1.959963984540054
+review_understated = true
+missing_allowance = 0.10
+assume_wald_ci = true
+# Loosened rules. Each applies to
+# every pool and topic alike; each flag that rests on one names it on its record and its card.
+assumed_star_legend_when_unstated = true
+parens_unstated_test_all_readings = true
+percent_base_unstated_test_both = true
+binary_from_row_label = true
+binary_from_row_label_max_sd = 0.6
+binary_unknown_n = 30
+tier2_candidate_on_crossing = true
+# Values not possible for the sample size or the printed range. Each loosened reading a flag rests on is named on it.
+sd_against_printed_range = true
+percent_of_whole_people = true
+percent_n_from_column_head = true
+sd_of_whole_numbers = true
+
+[models]
+reader_image = "claude-sonnet-5-5"
+reader_text = "claude-sonnet-5-5"
+reader_effort = "medium"
+reader_thinking = "between_tools"
+reader_max_tokens = 32000
+router = "claude-haiku-5-5"
+router_effort = "low"
+router_thinking = "disabled"
+router_max_tokens = 300
+reread = "claude-fable-5-2"
+reread_effort = "medium"
+reread_thinking = "adaptive"
+reread_max_tokens = 32000
+innocent_first = "claude-sonnet-5-5"
+innocent_second = "claude-fable-5-2"
+innocent_effort = "high"
+innocent_thinking = "adaptive"
+innocent_max_tokens = 8000
+paper_max_chars = 200000
+
+[corpus]
+journals = "journals.toml"
+journals_sha256 = "a6ee2e55f9fa3a3f6b149cd158b93c67099b1e9d51b71e8765eb3940e4e9bc2a"
+from_date = "2000-01-01"
+work_type = "article"
+licences = ["cc-by", "cc-by-sa", "cc-by-nd", "cc-by-nc", "cc-by-nc-sa", "cc-by-nc-nd", "public-domain"]
+versions = ["publishedVersion"]
+sample_size = 500
+seed = "example-seed-1"
+
+[calibration]
+papers = "calibration.toml"
+papers_sha256 = "f03fb35a2c39bfdb134b8b28e9da5e309407aa93a26f6d7adda54eaf5eeb27d4"
+
+[us_priority]
+# Optional: read papers whose title or abstract names one country first. Off in this example.
+terms = "us_terms.toml"
+terms_sha256 = "3540fcc80ccdd944fef5d2a45158fc070d6a6eff83e4bbfc935defa3e5b6edf0"
+us_first = false
+
+[hand]
+# Hosts that refused scripted PDF requests when this file was written (check for yourself; it changes). Only
+# open-licence papers are ever listed. Their papers are not requested by script; the first `papers` of them
+# in the sample's order are listed for download by hand.
+hosts = ["journals.sagepub.com", "read.dukeupress.edu", "onlinelibrary.wiley.com",
+         "jamanetwork.com", "tandfonline.com", "link.aps.org", "lifescied.org", "academic.oup.com",
+         "sciencedirect.com", "journals.asm.org", "cambridge.org"]
+papers = 60
+
+[pool2]
+# A second pool: works by publisher and subfield, named by their OpenAlex ids. One query per pair.
+# The first pool's candidates are left out; their file is pinned by checksum (fill it in after your first harvest).
+seed = "example-seed-1"
+first_pool_candidates_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+publishers = [
+  { id = "P1", name = "Example Publisher (DRAFT: replace)" },
+]
+subfields = [
+  { id = "1000", name = "Example Subfield (DRAFT: replace)" },
+]
+# Named topics: a paper is tagged with a topic when its title or abstract holds one of the topic's phrases, case
+# ignored, whole words. Topics are reported, never drawn: they change neither eligibility nor order.
+
+[[pool2.topic]]
+name = "Example topic one (DRAFT: replace)"
+phrases = ["example phrase one", "example phrase two"]
+
+[[pool2.topic]]
+name = "Example topic two (DRAFT: replace)"
+phrases = ["another example phrase"]
+
+[reading]
+context_max_chars = 16000
+
+# A third pool (works whose title or abstract holds a phrase) and a fourth (a subfield, authors of one country).
+# The checksums are of the earlier pools' candidates.jsonl (fill them in after those harvests).
+[pool3]
+seed = "example-seed-1"
+phrases = ["example phrase one", "example phrase two"]
+priority_phrases = ["example phrase one"]
+earlier_pools_candidates_sha256 = ["0000000000000000000000000000000000000000000000000000000000000000", "1111111111111111111111111111111111111111111111111111111111111111"]
+
+[pool4]
+seed = "example-seed-1"
+subfields = [{ id = "1000", name = "Example Subfield (DRAFT: replace)" }]
+author_country = "US"
+earlier_pools_candidates_sha256 = ["0000000000000000000000000000000000000000000000000000000000000000", "1111111111111111111111111111111111111111111111111111111111111111"]
+
+# Topics for the second, third and fourth pools.
+
+[[topic]]
+name = "Example topic one (DRAFT: replace)"
+phrases = ["example phrase one", "example phrase two"]
+
+[[topic]]
+name = "Example topic two (DRAFT: replace)"
+phrases = ["another example phrase"]
+
+[code]
+# The code of each further check, by the fingerprint of its package (table_check.fingerprint.fingerprint_of).
+balance_check = "0867b4264812b0782a03fbb30fd7b408cfbc7d5c35ce61d7b6058bc39fcfeb5f"
+data_check = "958a12677e850aacb7839418c0c5eefafb177b1caa290232899ed108ade83852"
+text_check = "a4bf3cb140db1eb1f5bdcc2a754eec7193b444999f275d9b68357dc1f1f1857c"
+# The balance screen's design reader: the sha256 of balance_check.design_reading.SYSTEM (UTF-8), and its model.
+balance_design_prompt_sha256 = "2bd366307844f094da870423e1dee8126bc040f713b16fa975d68a2e6d9becc0"
+balance_design_model = "claude-haiku-5-5"
+
+[standing]
+# The spending cap for model calls, in dollars, and the share of it at which a run pauses to report.
+cap_dollars = 100
+pause_share = 0.8
+
+[claim_check]
+# The claim check: its code by the fingerprint of its package, the one file of lead_tools it finds quotes with
+# (by checksum), and its settings file.
+code_fingerprint = "2e694e7042bd9fc1113dd179967911673e53fb93bceee8fdef8cf2dbf2c00e23"
+sources_sha256 = "549e8dcf13cb5597a4e4506715fe07b092cab9b605f7de2ba2a4ac3c931de3f3"
+settings = "claim_check.toml"
+settings_sha256 = "db4a41cf51637fa165a57e4e0c6e6313ea34b5c415f75f712bc96abbe31de904"

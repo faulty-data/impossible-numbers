@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "impossible-numbers"
+version = "0.1.0"
+description = "Checks whether the numbers printed in a research paper can all be true at once."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = ["scipy>=1.18", "numpy>=2.0"]
+
+[project.optional-dependencies]
+# pipeline: reading tables from PDF pages with a model.  data: checks of shared data files.
+# pages: picture crops of PDF pages.  scans: some of the harvest_tools scripts.  all: everything, with the tests.
+test = ["pytest>=8"]
+pipeline = ["anthropic>=2.20", "pdfplumber>=0.11", "pillow"]
+data = ["openpyxl>=3.1", "pandas>=2.2"]
+pages = ["pdfplumber>=0.11", "pypdfium2", "pillow"]
+scans = ["lxml"]
+all = ["pytest>=8", "anthropic>=2.20", "pdfplumber>=0.11", "pypdfium2", "pillow", "openpyxl>=3.1", "pandas>=2.2", "lxml"]
+
+# Install with:  pip install -e ".[all]"   (editable, so the programs find protocol/ and examples/ in this folder)
+[tool.setuptools]
+package-dir = {"" = "src", "lead_tools" = "lead_tools", "pool_reports" = "pool_reports", "harvest_tools" = "harvest_tools"}
+packages = [
+    "balance_check",
+    "cited_order",
+    "claim_check",
+    "data_check",
+    "jats_screens",
+    "leads",
+    "medical_pool",
+    "table_check",
+    "table_check.calib",
+    "table_check.checks",
+    "table_check.corpus",
+    "table_check.llm",
+    "table_check.reading",
+    "table_check.synth",
+    "table_check.verify",
+    "text_check",
+    "lead_tools",
+    "pool_reports",
+    "harvest_tools",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests", "harvest_tools/ratio_and_diagnostic"]

@@ -1,0 +1,22 @@
+# The journals whose articles make up the first pool of papers. THIS IS AN EXAMPLE: replace the two
+# entries with the journals you want to check. Look each one up at https://api.openalex.org/sources to
+# get its OpenAlex id and ISSN-L. Changing this file is a new version of the list: its checksum is
+# pinned in protocol.toml under [corpus] (python -m table_check freeze-protocol refuses a stale one).
+# To approve the list set status = "APPROVED" and approved_on = the date.
+
+[list]
+version = "1"
+status = "APPROVED"
+approved_on = "2000-01-01"
+checked_on = "2000-01-01"
+source = "https://api.openalex.org/sources"
+
+[[journal]]
+name = "Example Journal One (replace)"
+openalex_id = "S1"
+issn_l = "0000-0000"
+
+[[journal]]
+name = "Example Journal Two (replace)"
+openalex_id = "S2"
+issn_l = "0000-0019"

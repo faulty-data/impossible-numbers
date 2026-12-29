@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article">
+  <front>
+    <article-meta>
+      <article-id pub-id-type="doi">10.5555/example.3</article-id>
+    </article-meta>
+  </front>
+  <body>
+    <sec>
+      <title>Results</title>
+      <p>Counts, χ<sup>2</sup>(1) = 3.84, <italic>p</italic> &lt; .05, and t(40) = 5.10, p = 4.5 × 10<sup>−3</sup>.</p>
+    </sec>
+  </body>
+</article>

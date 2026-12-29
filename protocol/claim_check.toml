@@ -1,0 +1,115 @@
+# The claim check (protocol 2.1, section E): every value and list the code reads. Frozen with protocol 2.1; its
+# checksum is pinned in the [claim_check] table of protocol.toml, and a change to it needs a new version.
+
+[claim_check]
+version = "2.1"
+plan = "design note claim-check"
+alpha = 0.05
+estimate_window = 40        # characters from the ratio's name to the start of its estimate
+interval_window = 60        # further characters from the estimate to the start of its interval
+max_sentence = 600          # a longer sentence is counted, not tested
+interval_level = 95
+
+# A2. Short names are matched in the printed case ("or" is not a ratio), long names in any case; a plural "s" is read.
+ratio_names_short = ["OR", "AOR", "aOR", "RR", "ARR", "aRR", "HR", "AHR", "aHR", "IRR", "PR"]
+ratio_names_long = ["odds ratio", "risk ratio", "relative risk", "hazard ratio", "rate ratio", "prevalence ratio"]
+# Added to the plan: a ratio's name straight after one of these is on the log scale, where no effect is 0, not 1.
+log_words = ["log", "ln"]
+interval_names = ["CI", "C.I.", "confidence interval"]
+
+# A4. Stems match at the start of a word; words match whole.
+effect_stems = [
+  "significant", "associated", "predicted", "predictor", "more likely", "less likely", "superior", "risk factor for",
+  "risk factors for", "protective",
+]
+# Left out: "increased", "decreased" and "improved" also
+# describe the direction of a change without claiming it is real, and "predict" matched "predictive role".
+effect_words = []
+
+# A4. Each entry matches as a whole word or phrase, in any case; a space or hyphen inside it matches either.
+hold_back = [
+  "not", "no", "nor", "non", "neither", "without", "insignificant", "nonsignificant", "failed", "lack", "absence",
+  "although", "though", "however", "but", "whereas", "while", "except", "only", "unlike", "trend", "tend",
+  "marginal", "borderline", "approach", "suggest", "may", "might", "similar", "comparable", "equivalent",
+  "non-inferior", "noninferior", "non-inferiority", "one-sided", "one-tailed", "90%", "99%", "10% level", ".10",
+  "0.10", "0.1 level", "unadjusted", "crude", "univariate", "bivariate", "before adjustment", "after adjustment",
+  "attenuated", "no longer", "independent of", "regardless", "did", "differ", "?",
+]
+# Added to the plan: inflected forms of the entries above.
+hold_back_added = [
+  "cannot", "insignificantly", "nonsignificantly", "fail", "fails", "failing", "lacks", "lacked", "lacking", "absent",
+  "trends", "trended", "trending", "tends", "tended", "tending", "tendency", "marginally", "approaches",
+  "approached", "approaching", "suggests", "suggested", "suggesting", "suggestion", "suggestive", "similarly",
+  "similarity", "comparably", "equivalently", "equivalence", "noninferiority", "before adjusting",
+  "after adjusting", "attenuate", "attenuates", "attenuating", "attenuation", "independently of",
+]
+# Also: other ways of saying "no effect", and
+# words that mark a p-value as belonging to something other than the effect (heterogeneity, interaction, model fit,
+# assumption tests).
+hold_back_trial = [
+  "ns", "n.s.", "unrelated", "none", "little", "inconclusive", "null", "unlikely", "numerically", "balanced",
+  "equal", "equally", "yet", "despite", "whilst", "univariable", "bivariable", "10% significance",
+  "wasn't", "weren't", "isn't", "aren't", "didn't", "doesn't", "don't", "couldn't", "hasn't", "haven't",
+  "heterogeneity", "interaction", "interactions", "I2", "I²", "Hosmer", "Lemeshow", "Shapiro", "Kolmogorov",
+  "Levene", "normality", "goodness", "fit", "baseline", "homogeneity", "sensitivity analysis",
+  "nominal", "nominally", "direction", "directionally", "examined", "investigated", "assessed", "evaluated",
+  "nearly", "almost", "close to", "clinically", "clinical significance",
+]
+
+# A6. Stems that mark a Bayesian result.
+bayesian_stems = ["credible", "posterior", "Bayes"]
+
+# A1. Abbreviations whose full stop does not end a sentence, and the labels of structured abstracts.
+abbreviations = [
+  "e.g.", "i.e.", "al.", "vs.", "cf.", "fig.", "figs.", "p.", "n.", "eq.", "eqs.", "ref.", "refs.", "no.", "nos.",
+  "approx.", "ca.", "resp.", "viz.", "pp.", "vol.", "dr.", "prof.", "mr.", "ms.", "mrs.", "st.", "sp.", "spp.",
+  "var.", "ssp.", "suppl.", "tab.", "adj.",
+]
+labels = [
+  "background", "context", "importance", "introduction", "rationale", "objective", "objectives", "aim", "aims",
+  "purpose", "design", "study design", "setting", "participants", "patients", "interventions", "methods",
+  "materials and methods", "patients and methods", "methods and findings", "methods and results", "measurements",
+  "main outcome measures", "outcomes", "results", "main results", "findings", "discussion", "conclusion",
+  "conclusions", "interpretation", "significance", "limitations",
+]
+
+# Part B, items B1 to B6: two model readings link a claim to its test; code keeps, pairs and decides.
+[claim_check.linking]
+max_tokens = 4000           # the longest reply of one reading, its thinking included
+papers_per_kind = 40        # B6: made-up papers of each kind
+seed = 41
+# B4. The marks that say a test shows no effect, matched whole: words in any case, short marks as printed here.
+mark_words = ["not significant", "non-significant", "nonsignificant"]
+marks_short = ["ns", "n.s.", "NS"]
+marks_not_after_a_digit = ["ns", "NS"]      # B4a: "12 ns" is nanoseconds
+# B4b. With one of these signs (or "p <") in the same quote, code cannot tell whose the mark is.
+effect_signs = ["*", "\u2217", "\u204e", "\u2020", "\u2021"]
+# B4e. A reading may hand over a sentence that itself denies the effect. Code stops any sentence that holds a
+# hold-back word of part A, save the words listed in guard_allows, or a phrase of guard_adds.
+guard_allows = ["without"]      # "more likely ... than people without it" states an effect
+guard_adds = ["without significant", "without a significant", "without any significant", "without statistical",
+              "without statistically", "without reaching", "without evidence"]
+# B4c. A quote or row label with one of these, matched whole in any case, is somebody else's test.
+other_test_words = [
+  "heterogeneity", "interaction", "interactions", "I2", "I\u00b2", "Hosmer", "Lemeshow", "Shapiro", "Kolmogorov",
+  "Levene", "normality", "goodness", "fit", "baseline", "homogeneity", "trend",
+]
+# B4f. A row is read up to one of these, when that part is one complete result. "interaction" and "trend" are not here: the
+# claim itself may rest on such a test.
+cut_before_words = ["heterogeneity", "homogeneity", "I2", "I\u00b2"]
+# B4g. The words straight before a ratio that name it as crude or adjusted, and the names that hold the word themselves.
+crude_words = ["crude", "unadjusted"]
+adjusted_words = ["adjusted"]
+adjusted_names = ["aOR", "AOR", "aRR", "aHR", "AHR"]      # not "ARR", which is also an absolute difference
+# B4g. A sentence with one of these and a word of not_adjusted_words may say that the paper rests on its crude result.
+primary_words = ["primary", "main", "principal", "pre-specified", "prespecified", "planned"]
+# B4h and B4j. In a caption, header or row label: the table's results are not the ones a claim should rest on.
+not_adjusted_words = ["crude", "unadjusted", "univariate", "univariable", "bivariate", "bivariable"]
+# B4d. Stems: a sentence with one states that two things do equally well. "equivalence" and "noninferior" are other
+# forms of the plan's words.
+equivalence_stems = ["as effective as", "non-inferior", "noninferior", "equivalent", "equivalence", "comparable", "similar"]
+# The columns of a table whose statistics are named only in its header row, in the order ratio, lower, upper, p.
+header_lower = ["lower", "low", "LL", "LCL"]
+header_upper = ["upper", "high", "UL", "UCL"]
+max_flagged_in_100 = 1      # B6: clean, owned and decoy papers with a flag
+min_caught_in_100 = 60      # B6: planted papers whose planted sentence and test are flagged

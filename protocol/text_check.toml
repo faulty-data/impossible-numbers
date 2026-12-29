@@ -1,0 +1,79 @@
+# Text Check: the values the folder run reads (rules R6 to R8 of design note text-check-plan).
+# `python -m text_check freeze` writes the fingerprint of the text_check code into code_fingerprint and then
+# freezes this file (its checksum goes into the record). A later change to this file or to the code makes the
+# record stale, and `run` refuses to start until a new version is frozen and posted.
+
+[text_check]
+version = "1.0"
+plan = "design note text-check-plan"
+alpha = 0.05
+pairing_window = 60
+adjust_words = [
+  "bonferroni",
+  "holm",
+  "hochberg",
+  "sidak",
+  "tukey",
+  "scheff",
+  "dunnett",
+  "dunn's",
+  "dunn test",
+  "games-howell",
+  "newman",
+  "keuls",
+  "lsd",
+  "greenhouse",
+  "huynh",
+  "fdr",
+  "benjamini",
+  "false discovery",
+  "q-value",
+  "q value",
+  "permutation",
+  "bootstrap",
+  "monte carlo",
+  "yates",
+  "continuity",
+  "satterthwaite",
+  "kenward",
+  "sandwich",
+  "clustered",
+  "cluster-robust",
+  "multiple comparison",
+  "post hoc",
+  "post-hoc",
+  "mann-whitney",
+  "mann whitney",
+  "wilcoxon",
+  "kruskal",
+  "sphericity",
+  "epsilon",
+  "ε",
+  "equivalence",
+  "tost",
+  "non-inferiority",
+  "noninferiority",
+  "superiority",
+]
+adjust_patterns = [
+  '(?<![a-z])(?<!un)correct(?:ed|ion|ions)\b',
+  '(?<![a-z])(?<!un)adjust(?:ed|ment|ments)\b(?!\s+for\s+(?!multipl))',
+  '\brobust\s+(?:standard|se\b|ses\b|variance|regression|estimat|test|covariance)',
+  '\bexact\b',
+  '\bhuber\b',
+]
+one_tailed_words = [
+  "one-tailed",
+  "one tailed",
+  "one-sided",
+  "one sided",
+  "directional test",
+  "1-tailed",
+  "1 tailed",
+  "one-tail",
+  "1-sided",
+  "1 sided",
+  "unidirectional",
+  "directional hypothes",
+]
+code_fingerprint = "a4bf3cb140db1eb1f5bdcc2a754eec7193b444999f275d9b68357dc1f1f1857c"

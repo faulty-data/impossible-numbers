@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article>
+  <front>
+    <article-meta>
+      <article-id pub-id-type="doi">10.5555/example.100</article-id>
+      <abstract><p>A made-up paper. The groups differed, t(28) = 1.20, p = .001. Factor A was significantly associated with the outcome (OR 1.10).</p></abstract>
+    </article-meta>
+  </front>
+  <body>
+    <sec>
+      <title>Results</title>
+      <p>The groups differed, t(28) = 1.20, p = .001. A second effect held, F(1, 120) = 4.00, p = .048.</p>
+      <table-wrap id="t1">
+        <label>Table 1</label>
+        <caption><p>Regression of the outcome on three made-up predictors</p></caption>
+        <table>
+          <thead><tr><th>Predictor</th><th>B</th><th>SE</th><th>t</th><th>p</th></tr></thead>
+          <tbody>
+            <tr><td>Predictor A</td><td>0.42</td><td>0.10</td><td>4.20</td><td>&lt;0.001</td></tr>
+            <tr><td>Predictor B</td><td>0.05</td><td>0.10</td><td>0.50</td><td>0.003</td></tr>
+            <tr><td>Predictor C</td><td>0.21</td><td>0.10</td><td>2.10</td><td>0.036</td></tr>
+          </tbody>
+        </table>
+      </table-wrap>
+      <table-wrap id="t2">
+        <label>Table 2</label>
+        <caption><p>Odds ratios for the outcome</p></caption>
+        <table>
+          <thead><tr><th>Factor</th><th>OR (95% CI)</th><th>p</th></tr></thead>
+          <tbody>
+            <tr><td>Factor A</td><td>1.10 (0.70-1.73)</td><td>0.002</td></tr>
+            <tr><td>Factor B</td><td>2.40 (1.50-3.84)</td><td>&lt;0.001</td></tr>
+            <tr><td>Factor C</td><td>0.90 (0.60-1.35)</td><td>0.61</td></tr>
+          </tbody>
+        </table>
+      </table-wrap>
+    </sec>
+  </body>
+</article>

@@ -1,0 +1,17 @@
+{
+  "paper_id": "EXAMPLE",
+  "table_id": "T2",
+  "kind": "regression",
+  "notes": {
+    "quote": "Standard errors in parentheses. * p < .05, ** p < .01, *** p < .001 (two-tailed tests).",
+    "parens_hold": "se",
+    "star_legend": {"*": 0.05, "**": 0.01, "***": 0.001},
+    "tails": 2
+  },
+  "cells": [
+    ["Age", "Model 1", "coef", "0.210"],
+    ["Age", "Model 1", "paren", "(0.150)"],
+    ["Income", "Model 1", "coef", "0.480**"],
+    ["Income", "Model 1", "paren", "(0.160)"]
+  ]
+}

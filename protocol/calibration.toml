@@ -1,0 +1,8 @@
+# The calibration list: papers whose tables measure the pipeline before the protocol is frozen.
+# Every paper listed here is left out of the sample. The list is pinned by its checksum in protocol.toml
+# under [calibration]. `python -m table_check calibration-build` writes a calibration-draft.toml from a
+# harvest: no paper is picked out by hand. This example list is empty; build your own.
+
+[calibration]
+status = "APPROVED"
+seed = "example-calibration-1"
