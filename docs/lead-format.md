@@ -82,6 +82,10 @@ Two optional inputs:
 | `whole-number-mean-sd` | A mean and SD that whole-number answers cannot produce | `mean`, `sd`, `n`, `low_score`, `high_score` | |
 | `ratio-against-counts` | A crude ratio that the row's own counts do not give | `a`, `b`, `c`, `d` (the four counts) and `estimate`; needs `--xml` (see `lead_tools/README.md`) | |
 
+A starred result with a printed t or interval can go under `t-against-p` or `ratio-interval-p`, with `p` quoted from
+the star legend; check on the page that the star belongs to that number. No rule covers a count against its
+percentage (a `C` flag): check it on the page.
+
 `python -m lead_tools.queue FOLDER out.jsonl` gathers every `lead.json` under a folder into one ranked list.
 `python -m lead_tools.phone_page` builds the page of picture crops for a person's check; its input is described in
 `lead_tools/README.md`.

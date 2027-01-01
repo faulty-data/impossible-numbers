@@ -312,7 +312,7 @@ def test_an_identifier_repeated_in_two_sheets_is_not_compared(tmp_path):
     assert [why for _, why in report.not_eligible] == ["whole_numbers", "whole_numbers"]
 
 
-# cases from the separate reviewer's reading of the change
+# cases from a separate reading of the change
 
 @pytest.mark.parametrize("n, q, pairs, bar", [(-1, Fraction(1, 2), 1, 9), (5, Fraction(1, 2), 1, -1), (5, Fraction(1, 2), 1, 9.0),
                                               (5.0, Fraction(1, 2), 1, 9), (5, Fraction(1, 2), 0, 9), (5, Fraction(3, 2), 1, 9),

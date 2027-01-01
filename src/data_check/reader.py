@@ -344,12 +344,16 @@ def _xlsx_direct(path):
         workbook = ET.fromstring(z.read("xl/workbook.xml"))
         rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
         targets = {r.get("Id"): r.get("Target") for r in rels.iter(_PKG_REL + "Relationship")}
+        # a chart sheet holds no cells, and the library leaves it out of its worksheets
+        charts = {r.get("Id") for r in rels.iter(_PKG_REL + "Relationship") if "chartsheet" in r.get("Type", "")}
         shared = []
         if "xl/sharedStrings.xml" in z.namelist():
             for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(_MAIN + "si"):
                 shared.append(_text_of(si))
         sheets = []
         for tag in workbook.iter(_MAIN + "sheet"):
+            if tag.get(_REL_ATTR) in charts:
+                continue
             target = targets[tag.get(_REL_ATTR)]
             part = target.lstrip("/") if target.startswith("/") else posixpath.normpath("xl/" + target)
             sheets.append(_direct_sheet(ET.fromstring(z.read(part)), tag.get("name"),

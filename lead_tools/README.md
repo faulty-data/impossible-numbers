@@ -2,7 +2,7 @@
 
 Tools for working one flag through to a checked result: the lead file format and its validator (`schema.py`), the
 two-source quote check (`sources.py`), the code steps that recompute a lead and try innocent readings (`steps.py`,
-`rules.py`, `innocent.py`, `main_claim.py`), the corrections lookup (`notices.py`), the queue builder (`queue.py`)
+`rules.py`, `innocent.py`, `main_claim.py`), the corrections lookup (`notices.py`), the ranked queue (`queue.py`)
 and the picture page for checking numbers against the PDF (`phone_page.py`, `crops.py`).
 
 Every step and every innocent reading is listed in `docs/rechecks.md`.
@@ -16,6 +16,14 @@ Run the tests from the repository root:
 Build the queue from every `lead.json` under a folder:
 
     python -m lead_tools.queue <root> <out.jsonl>
+
+Ask Crossref for a correction, retraction or expression of concern on one DOI, with no lead file:
+
+    python -m lead_tools notices DOI
+
+It makes two lookups (the paper's own record, and the records that update it), sends only the DOI, and prints each
+notice with its type, date and DOI. Every update type Crossref lists is shown. "none listed at Crossref" is not proof
+there is none. Exit code 2 means a lookup gave no usable answer.
 
 ## Phone page
 

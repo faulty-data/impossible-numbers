@@ -61,6 +61,12 @@ def _line(f: dict) -> str:
                 f"({f['dir']})")
     if f["check"] in ("D", "X"):
         return f"{f['check']}    {where}, row '{row}': printed p {f.get('p')} ({f.get('dir')})"
+    if f["check"] == "C":
+        m = re.match(r"\s*(\d+)\s*[\(\[]\s*(\d+(?:\.\d+)?)", str(f.get("cell", "")))
+        if m:
+            k, pct = m.group(1), m.group(2)
+            return (f"C    {where}, row '{row}': cell {k} ({pct}): no group size from {k} to {f.get('dmax')} "
+                    f"gives {pct}% for a count of {k} (nearest heading says n = {f.get('n')})")
     return f"{f['check']}    {where}, row '{row}': cell {f.get('cell')} with n = {f.get('n')}"
 
 

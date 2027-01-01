@@ -89,7 +89,7 @@ def test_sentence_abbreviations():
         "Prior work (Smith et al., 2010).", "After U.S. tests, e.g. this.", "Next one?", "Yes."]
 
 
-# Maintainer's amendment tests (after the builder's report).
+# Maintainer's amendment tests (after a report on the first version).
 
 def test_mathml_invisible_operators_dropped():
     assert one("Groups differed, t\u2061(28) = 2.10, p\u2062=\u2062.045.") == ("t", "28", None, "2.10", "=", ".045")

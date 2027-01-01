@@ -284,8 +284,8 @@ def test_one_reread_per_table_and_each_flag_judged_on_its_cells(tmp_path):
 
 def test_an_explanation_stops_the_flag(tmp_path):
     s = build(tmp_path)
-    # t = 0.5: one-tailed tests do not earn two stars, so code rejects that reason (Sonnet); a statement
-    # that the tests were bootstrapped takes the table out of the stars check, so code clears it (Opus).
+    # t = 0.5: one-tailed tests do not earn two stars, so code rejects that reason; a statement
+    # that the tests were bootstrapped takes the table out of the stars check, so code clears it.
     summary = go(s, FakeClient([reread_of(ONE), found(ONE_TAILED, "one_tailed_tests", SONNET, "tails", "1"),
                                 found(ONE_TAILED, "other", OPUS, "inference", "bootstrap")]))
     [fid] = flag_ids(s)

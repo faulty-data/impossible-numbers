@@ -1,0 +1,25 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.5555/made-up-1",
+  "title": [
+   "Tea and sleep in house plants"
+  ],
+  "updated-by": [
+   {
+    "DOI": "10.5555/made-up-2",
+    "type": "correction",
+    "updated": {
+     "date-parts": [
+      [
+       2021,
+       3,
+       4
+      ]
+     ],
+     "date-time": "2021-03-04T00:00:00Z"
+    }
+   }
+  ]
+ }
+}

@@ -78,3 +78,36 @@ def test_the_command_prints_each_flag_and_a_reminder(capsys):
 def test_the_command_reports_a_file_it_cannot_read(tmp_path, capsys):
     assert main([str(tmp_path / "missing.xml")]) == 2
     assert "could not be read" in capsys.readouterr().err
+
+
+def _count_paper(tmp_path):
+    tea = _table("Table 1", ["Variable", "Tea drinkers (n = 24)", "Coffee drinkers (n = 30)"],
+                 [["Tried it before", "13 (54.5)", "20 (66.7)"]], "Made-up tea and coffee drinkers, n (%)")
+    path = tmp_path / "paper.xml"
+    path.write_text(_paper(tea), encoding="utf-8")
+    return str(path)
+
+
+def test_a_count_that_no_group_size_gives_says_which_sizes_were_tried(tmp_path, capsys):
+    assert main([_count_paper(tmp_path)]) == 0
+    line = capsys.readouterr().out.splitlines()[0]
+    assert line == ("C    paper.xml, Table 1, row 'Tried it before': cell 13 (54.5): no group size from 13 to 54 "
+                    "gives 54.5% for a count of 13 (nearest heading says n = 24)")
+    assert "no group size from" in line and "nearest heading says" in line
+
+
+def test_a_line_of_another_code_is_unchanged(tmp_path, capsys):
+    rows = [["A", "4.20", "&lt;0.001"], ["B", "0.50", "0.003"]]
+    path = tmp_path / "paper.xml"
+    path.write_text(_paper(_table("Table 2", ["Predictor", "t", "p"], rows)), encoding="utf-8")
+    assert main([str(path)]) == 0
+    assert capsys.readouterr().out.splitlines()[0] == \
+        "TP   paper.xml, Table 2, row 'B': t or z 0.50 with p 0.003 (over)"
+
+
+def test_json_for_a_count_flag_is_unchanged(tmp_path, capsys):
+    assert main(["--json", _count_paper(tmp_path)]) == 0
+    assert capsys.readouterr().out == (
+        '{"check": "C", "table": "Table 1", "row": "Tried it before", "col": 1, '
+        '"hdr": "Tea drinkers (n = 24)", "cell": "13 (54.5)", "n": 24, "dmax": 54, "at_n": "54.17", '
+        '"file": "paper.xml"}\n')

@@ -106,7 +106,7 @@ def test_entity_handler_refuses_what_the_byte_check_misses(monkeypatch):
     with pytest.raises(KeyUnreadable, match="declares entities"):
         read_jats_tables(b'<?xml version="1.0"?><!DOCTYPE a [<!ENTITY x "y">]><a>&x;</a>')
 
-# ---- final fix wave (the reviewer's probes)
+# ---- probes from the review
 NESTED = b'''<?xml version="1.0" encoding="UTF-8"?>
 <article xmlns:xlink="http://www.w3.org/1999/xlink"><body>
 <table-wrap id="t1"><label>Table 1</label><caption><title>Nested spans</title></caption>

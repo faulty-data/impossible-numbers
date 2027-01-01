@@ -1,4 +1,4 @@
-"""ratio-against-counts after the review: what a separate reviewer made stand, and the proof by the paper's own table.
+"""ratio-against-counts after the review: what a separate review made stand, and the proof by the paper's own table.
 Every table is invented. No real paper, DOI or person."""
 import copy
 import math
@@ -39,7 +39,7 @@ def refused(got, *words):
     return True
 
 
-# ---------------------------------------------------------------- the reviewer's four groups
+# ---------------------------------------------------------------- the four groups from the review
 
 ADJUSTED = ["Adj OR", "adj. OR", "adj-OR", "adjOR", "ORadj", "OR (adj.)", "AORa", "aORb", "AOR1", "a-OR", "A.O.R.", "mOR",
             "AdOR", "Model 1", "Model 2", "Model 3", "Final model OR", "OR controlling for age", "OR, controlled for age",

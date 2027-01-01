@@ -12,6 +12,9 @@ Examples of what they catch:
 - a mean that no whole number of people could produce;
 - a percentage that does not match its own count.
 
+In a posted spreadsheet they also report patterns such as repeats that equal the average of other repeats, where the
+averages share those repeats. That is a reason to open the file, not a number that cannot be true.
+
 **What a flag is.** A flag says: "as printed, these numbers cannot all be correct." It is arithmetic about what is on
 the page. It says nothing about why the numbers disagree, and it is not a finding until a person has checked it
 against the printed page. Many flags turn out to be explained by how a table was laid out or read.
@@ -110,7 +113,7 @@ Each line starts with a short code:
 | `CI` | A 95% interval and its p, or an estimate outside its own interval |
 | `T`, `D` | Group means (with a printed t, or by their difference) and the printed p |
 | `X` | Group counts and the printed p |
-| `C` | A count and its percentage: no whole group size, up to all the table's groups added together, gives that percentage for that count. `cell 13 (54.5)` means the cell printed "13 (54.5)"; `n` is the group size in the nearest heading |
+| `C` | A count and its percentage: no whole group size, from the count up to all the table's groups added together, gives that percentage for that count. The line shows the range of group sizes tried; the heading's n is shown only for orientation |
 | `G` | A mean that no whole number of people could give |
 | `S` | A standard deviation impossible for that mean |
 | `DUP` | Rows of numbers repeated between two tables |
@@ -126,6 +129,73 @@ from its own numbers. It prints one line of JSON per result. Look at `"status"`:
 fit; `inconsistent` and `gross` mean they do not (`gross`: the recomputed p is on the other side of .05); `skip`
 means the result was not tested, and `"reason"` says why (for example `no_df`: no degrees of freedom printed;
 `adjusted`: the p is an adjusted one).
+
+### Check the wording of percentage changes (free, seconds)
+
+This looks in the abstract and running text for a sentence that gives two percentages and states a change of "c%",
+where c is the gap between them in percentage points and not the relative change, so a reader cannot tell which is
+meant. For most papers it prints nothing.
+
+```
+python -m wording_check paper.xml
+```
+
+It also reads a plain `.txt` file. It prints one line of JSON per result, or one plain line with `--text`. By default
+two statuses are printed. `unclear_wording` is a result about wording, not a number that cannot be true.
+`no_match` means the stated change fits neither the gap nor the relative change; the two percentages may not be what
+the change refers to, so it is not a flag. `--all` adds `clear` (the sentence reads one way) and `not_tested` (the
+rule could not read the sentence with certainty, with a reason).
+
+The fields of a line:
+
+| Field | Holds |
+|---|---|
+| `section` | the heading of the part of the paper, or `abstract`; empty for a `.txt` file or an untitled part |
+| `status` | `unclear_wording`, `no_match`, `clear` or `not_tested` |
+| `reason` | why it got that status (below) |
+| `sentence` | the sentence as read |
+| `a`, `b` | the two percentages, as printed |
+| `c`, `c_unit` | the stated change, and whether it is printed as `%` or as `points` |
+| `gap` | the difference between `a` and `b` in percentage points |
+| `gap_interval` | the lowest and highest gap, allowing for the rounding of `a` and `b` |
+| `relative_to_a`, `relative_to_b` | the lowest and highest relative change, as a percentage of `a` and of `b` |
+| `says_relative` | on `unclear_wording` only: whether the sentence calls the change "relative" |
+
+A line carries only the fields that apply to it. With `--text` the same things are printed in one sentence-like line.
+
+Reasons. For `unclear_wording`: `points_only` (the stated change fits the gap and neither relative change). For
+`no_match`: `no_match`. For `clear`: `relative` (fits a relative change), `both` (fits the gap and a relative change),
+`points_stated` or `absolute_stated` (the sentence says which is meant). For `not_tested`:
+
+| Reason | The sentence |
+|---|---|
+| `several_percentages` | holds more than one pair, or more than three percentages |
+| `range` | gives a range, or the change is "of" something |
+| `word_after_pair` | goes on with a word right after the pair that may change what the percentages are |
+| `pair_is_change` | has a change word right before one of the two, so they may be changes themselves |
+| `no_change_stated` | states no change of "c%" or "c points" |
+| `not_adjacent` | has the change somewhere other than next to the pair in a layout the rule reads |
+| `other_reference` | goes on after the change, which may be measured against something else |
+| `difference_word` | calls it a difference, a gap or a change, not a rise or a fall |
+| `zero_base` | has 0% as one of the two |
+| `direction` | says rise where the numbers fall, or fall where they rise |
+
+### Check posted data files (free)
+
+If a paper posts its data as a spreadsheet, this reads the file itself:
+
+```
+pip install -e ".[data]"
+python -m data_check check examples/spreadsheet-averages.csv
+python -m data_check check data.xlsx more-data.csv
+```
+
+It takes `.xlsx`, `.csv`, `.tsv` and Stata `.dta` files and checks each on its own; `.xlsx` needs the `[data]` part
+above. Among other things it looks for columns that are the average of other columns that share their sources, and for
+many groups of three values in which one is exactly the average of the other two. It prints what it found, a note on
+ordinary explanations, and what it tested, so that silence is not read as a pass. A result is a reason to open the
+file and read the figure legend, not a finding: ordinary layouts can produce it. What the two rules report, what
+they leave out and the ordinary readings are in [docs/data-files.md](docs/data-files.md).
 
 ### Check any other paper: type a table (free, minutes)
 
@@ -185,9 +255,12 @@ against the PDF. A reading that cannot be ruled out counts in the paper's favour
 reading does to a flag and why, is in [docs/rechecks.md](docs/rechecks.md). To run those steps on one flag, see
 [docs/lead-format.md](docs/lead-format.md).
 
+To look for a published correction, run `python -m lead_tools notices DOI`. It sends the DOI to Crossref and lists any
+notice recorded there; "none listed at Crossref" is not proof there is none.
+
 ## What leaves your computer
 
-The checks of typed tables and of XML files you already have run entirely on your computer. These parts use the
+The checks of typed tables, and of XML and data files you already have, run entirely on your computer. These parts use the
 network:
 
 | Part | Contacts | Sends |
@@ -196,6 +269,7 @@ network:
 | `corpus-*`, `cited_order`, `harvest_tools` list scripts | OpenAlex | Search queries; your OpenAlex key if you set `OPENALEX_API_KEY` |
 | `corpus-download` | Publisher sites | Requests for open-licence PDFs |
 | `verify`, `lead_tools.steps --notices`, `harvest_tools` correction checks | Crossref, OpenAlex, Europe PMC | The paper's DOI |
+| `lead_tools notices` | Crossref | The one DOI you give it |
 | `medical_pool`, `harvest_tools` fetch scripts | Europe PMC, the PubMed Central open-data store | Search queries, paper ids |
 | `tools/pool7` | Harvard Dataverse | Requests for open datasets |
 
@@ -209,7 +283,8 @@ printed or written to any record.
 | `src/table_check/` | The table checks (`checks/`), the agreement gate, and the pipeline around them: paper lists and downloads (`corpus/`), reading tables from pages (`reading/`), model calls with a budget and ledger (`llm/`), made-up tables with known answers (`synth/`), scoring on known answers (`calib/`), the confirming steps (`verify/`) |
 | `src/text_check/` | Test results printed in the text, recomputed from their own numbers |
 | `src/jats_screens/` | The table screens for one XML file |
-| `src/data_check/` | Checks of shared data files (xlsx, csv, Stata): copied columns, repeated runs, columns that are exact multiples of each other. `python -m data_check calibrate` measures it on made-up files |
+| `src/wording_check/` | Sentences where a change of "c%" can be read as a percentage change or as a gap in points |
+| `src/data_check/` | Checks of shared data files (xlsx, csv, Stata): copied columns, repeated runs, columns that are exact multiples of each other, averaged columns, evenly spaced groups of three ([docs/data-files.md](docs/data-files.md)). `python -m data_check calibrate` measures it on made-up files |
 | `src/balance_check/` | A screen of the baseline table of a randomized study: are the groups more alike, or less alike, than chance allows? Runs over a pipeline run's stored readings |
 | `src/claim_check/` | An abstract sentence that claims an effect its own printed result does not show |
 | `src/leads/` | A looser, wider pass over tables already read, to choose what to look at first. Its output is a reading list, never a result. It can take your own list of papers to put first |
@@ -218,7 +293,7 @@ printed or written to any record.
 | `harvest_tools/` | Working scripts for free scans of large lists of PubMed Central papers. Rougher than the rest, mostly shell scripts for Mac or Linux: read a folder's README first, where it has one |
 | `tools/pool7/` | Runs the data-file checks over a list of open datasets (Mac or Linux) |
 | `protocol/` | Example settings: thresholds, models, pools, word lists |
-| `examples/` | Made-up tables, a made-up paper and a made-up flag file, each with planted errors |
+| `examples/` | Made-up tables, a made-up paper, a made-up flag file and a made-up spreadsheet, each with planted errors or patterns |
 | `tests/` | The tests. Every paper, journal and number in them is made up |
 
 ## Your responsibility
@@ -259,6 +334,8 @@ Open an issue on this repository. Ideas for improvements are welcome. Do not put
 file in an issue.
 
 **Please do not post claims about specific papers, authors or journals here.** Issues are for the software only.
+
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

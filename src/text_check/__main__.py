@@ -92,10 +92,10 @@ def _calibrate(args) -> int:
 
 
 def _scan(args) -> int:
-    from .jats import paper_text, results
+    from .jats import read_paper, results
     from .recompute import classify
     try:
-        paper = paper_text(Path(args.xml).read_bytes())
+        paper = read_paper(Path(args.xml).read_bytes())
     except OSError as e:
         sys.stderr.write(f"{args.xml}: could not be read ({e})\n")
         return 2

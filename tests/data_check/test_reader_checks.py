@@ -37,7 +37,7 @@ def test_a_doctype_in_any_member_of_a_workbook_skips_the_file(tmp_path):
     assert read_file(path).skipped == "unexpected_xml"
 
 
-# --- cases from the separate reviewer's reading of the change -------------------------------------------------
+# --- cases from a separate reading of the change -------------------------------------------------
 
 
 def _sheet(rows, **more):

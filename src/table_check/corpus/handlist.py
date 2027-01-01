@@ -137,8 +137,8 @@ _NOTE = (
     "The files can have any file names.</p>\n"
     "<p>If a link shows a web page instead of the PDF, open the \"Article page\" link and use the PDF button "
     "on that page.</p>\n"
-    "<p>When you have saved as many as you can, tell Claude the folder.</p>\n"
-    "<p>If Claude cannot tell which paper a file is, it will ask you to rename the file to the name in the "
+    "<p>When you have saved as many as you can, say which folder they are in.</p>\n"
+    "<p>If it cannot be told which paper a file is, you will be asked to rename the file to the name in the "
     "\"Name if asked\" column.</p>\n")
 
 
@@ -329,7 +329,7 @@ def import_hand(out_dir, folder, protocol_path, record_path, now=_utc_now, repor
         raise CorpusChanged("the sample names a paper that is not a candidate")
     _same_list(out, slots)
     if not folder.is_dir():
-        raise HandListError(f"the folder {folder.name!r} does not exist; tell Claude the folder where you saved the PDFs")
+        raise HandListError(f"the folder {folder.name!r} does not exist; give the folder where you saved the PDFs")
     _pdf_text_reader()
     for pid in slots:                                   # the folder's own records, before any saved file is read
         if _has_pdf(out, pid) and (out / "licence" / f"{pid}.json").exists():
@@ -465,7 +465,7 @@ def _import_file(out, path, x, by_id, held, now) -> FileResult:
         if have is None or have != marker.get("sha256"):
             return refuse(f"the PDF already stored for {pid} does not match its record; run corpus-verify")
         if have != sha:
-            return refuse(f"{pid} already has another PDF; if this one is the right one, tell Claude")
+            return refuse(f"{pid} already has another PDF; if this one is the right one, say so")
         return with_licence("unchanged", "the same file is already filed")
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != sha:

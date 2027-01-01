@@ -23,7 +23,7 @@ from table_check.protocol import (ProtocolNotFrozen, ProtocolNotPosted, freeze_p
                                   require_posted_protocol)
 
 from .extract import extract
-from .jats import paper_text
+from .jats import read_paper
 from .recompute import REASONS, STATUSES, classify, is_adjusted
 
 ALPHA = 0.05
@@ -126,7 +126,7 @@ def _read_one(job: tuple[str, str, dict]) -> tuple:
     path, rel, settings = job
     data = Path(path).read_bytes()
     try:
-        paper = paper_text(data, settings["one_tailed_words"])
+        paper = read_paper(data, settings["one_tailed_words"])
     except (ValueError, RecursionError):
         return ("unreadable", rel)
     sha = hashlib.sha256(data).hexdigest()

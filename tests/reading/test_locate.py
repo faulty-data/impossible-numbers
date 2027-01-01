@@ -244,7 +244,7 @@ def test_a_note_line_with_numbers_still_starts_the_notes():
     assert region.parts[0].box[3] == pytest.approx(170.87, abs=0.5)
 
 
-# ---- fix round 5: every reviewer probe case is a regression test ----
+# ---- every probe case from the review is a regression test ----
 def _found(lines_or_pages):
     pages = lines_or_pages if isinstance(lines_or_pages[0], dict) else [{"lines": lines_or_pages}]
     return find_tables(read_frames(make_pdf(pages))[1])
@@ -337,7 +337,7 @@ def test_probe3_a_long_note_then_body_after_14_pt():
 
 
 def _right_column_run_on(caption_row):
-    """The reviewer's run-on pages: a right-column table whose caption is on left-column row `caption_row`."""
+    """Run-on pages: a right-column table whose caption is on left-column row `caption_row`."""
     left = [(72, 60 + 14 * i, LEFT, 10, 0) for i in range(caption_row + 5)]
     right = [(322, 60 + 14 * i, RIGHT, 10, 0) for i in range(caption_row)]
     tab = [(322, 60 + 14 * caption_row, "Table 1 Counts", 10, 0), (322, 60 + 14 * (caption_row + 1), "Year", 9, 0),

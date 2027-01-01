@@ -39,7 +39,7 @@ def test_pacer_spaces_requests():
 def test_user_agent_is_generic():
     from table_check import __version__
     assert USER_AGENT == f"table-check/{__version__} (corpus tool for academic research)"
-    assert USER_AGENT == "table-check/0.1.0 (corpus tool for academic research)"     # today's version
+    assert USER_AGENT == "table-check/0.2.0 (corpus tool for academic research)"     # today's version
 def test_no_network_in_corpus_tests():
     import socket
     s = socket.socket()

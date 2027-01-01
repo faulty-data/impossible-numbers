@@ -292,7 +292,7 @@ def test_a_skipped_file_has_no_relations(tmp_path):
     assert (report.pairs, report.too_many, report.relations) == (0, False, ())
 
 
-# cases from the separate reviewer's reading of the change
+# cases from a separate reading of the change
 
 def workbook_pair(tmp_path, a, b, name="w.xlsx"):
     rows = [["x", "y"]] + [[p, q] for p, q in zip(a, b)]

@@ -100,7 +100,7 @@ ADJUST_WORDS: tuple[str, ...] = (
     "wilcoxon", "kruskal", "sphericity", "epsilon", "ε", "equivalence", "tost", "non-inferiority",
     "noninferiority", "superiority",
 )
-# Regular expressions read on the same lower-case, accent-free sentence (amendment after the builder's list):
+# Regular expressions read on the same lower-case, accent-free sentence (amended later):
 # "corrected"/"adjusted" but not "uncorrected", and not "adjusted for age" (only "... for multiple ...");
 # robust standard errors but not "a robust effect"; an exact p; a Huber estimator.
 ADJUST_PATTERNS: tuple[str, ...] = (

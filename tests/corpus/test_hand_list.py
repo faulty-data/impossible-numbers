@@ -147,7 +147,7 @@ def test_the_page_starts_with_plain_instructions(tmp_path):
     page = read(out, "hand-list.html")
     top = page[: page.index("<table")].lower()
     for words in ("do not let the program download", "pdf", "one new, empty folder", "any file names",
-                  "article page", "tell claude the folder"):
+                  "article page", "say which folder they are in"):
         assert words in top
     assert page.startswith("<!DOCTYPE html>") and 'charset="utf-8"' in page.lower()
 

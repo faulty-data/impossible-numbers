@@ -77,7 +77,7 @@ HOLDING: tuple[str, ...] = (
     "{A} was associated with {Y} before adjustment ({R}).",
     "The groups with higher and lower {A} did not differ in {Y} ({R}).",
     "Is {A} associated with {Y} ({R})?",
-    # Added after the builder's trial of honest sentences: other ways of saying or bounding "no effect".
+    # Added after a trial of honest sentences: other ways of saying or bounding "no effect".
     "{A} was significantly associated with {Y} ({R2}); heterogeneity was low ({R}).",
     "{A} was significantly associated with {Y} ({R2}), with a test for interaction by sex ({R}).",
     "The model was significant and its fit was good ({R}).",

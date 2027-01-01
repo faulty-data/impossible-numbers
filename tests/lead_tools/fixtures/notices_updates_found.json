@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "message": {
+  "total-results": 3,
+  "items": [
+   {
+    "DOI": "10.5555/made-up-2",
+    "update-to": [
+     {
+      "DOI": "10.5555/made-up-1",
+      "type": "correction",
+      "updated": {
+       "date-parts": [
+        [
+         2021,
+         3,
+         4
+        ]
+       ],
+       "date-time": "2021-03-04T00:00:00Z"
+      }
+     }
+    ]
+   },
+   {
+    "DOI": "10.5555/made-up-3",
+    "update-to": [
+     {
+      "DOI": "10.5555/made-up-1",
+      "type": "retraction",
+      "updated": {
+       "date-parts": [
+        [
+         2022,
+         11,
+         30
+        ]
+       ],
+       "date-time": "2022-11-30T00:00:00Z"
+      }
+     }
+    ]
+   },
+   {
+    "DOI": "10.5555/made-up-4",
+    "update-to": [
+     {
+      "DOI": "10.5555/made-up-1",
+      "type": "expression_of_concern",
+      "updated": {
+       "date-parts": [
+        [
+         2022,
+         1,
+         9
+        ]
+       ],
+       "date-time": "2022-01-09T00:00:00Z"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

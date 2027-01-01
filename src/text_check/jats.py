@@ -293,6 +293,78 @@ def paper_text(xml: bytes, one_tailed_words: tuple[str, ...] = ONE_TAILED_WORDS)
     return PaperText(doi=doi, abstract=abstract, body=tuple(body), one_tailed=one_tailed)
 
 
+# ---------------------------------------------------------------- the abstract, sentence by sentence
+# paper_text glues an abstract without <p>, and a list inside a <p>, into one run of words, so that a word in a
+# heading or in another item counts as part of a test's sentence. read_paper cuts them apart. (The functions above
+# are also held word for word by claim_check, so this stands beside them.)
+
+_ENDS_SENTENCE = {"sec", "list", "list-item"}
+_DROPPED_HEADINGS = {"title", "label"}
+
+
+def _pieces(el: ET.Element) -> list[str]:
+    """The text of an element, cut at each section and list-item boundary; headings and labels are dropped."""
+    out: list[str] = []
+    buf = _Text()
+
+    def cut():
+        text = re.sub(r"\s+", " ", "".join(buf.parts)).strip()
+        if text:
+            out.append(text)
+        buf.parts.clear()
+
+    def walk(node):
+        tag = _local(node.tag)
+        if tag in _LEFT_OUT:
+            return
+        if tag in _DROPPED_HEADINGS:
+            cut()
+            return
+        ends = tag in _ENDS_SENTENCE
+        if not ends and not any(_local(d.tag) in _ENDS_SENTENCE | _DROPPED_HEADINGS for d in node.iter()):
+            _render(node, buf, False, True)
+            return
+        if ends:
+            cut()
+        buf.add(node.text)
+        for c in node:
+            walk(c)
+            buf.add(c.tail)
+        if ends:
+            cut()
+
+    walk(el)
+    cut()
+    return out
+
+
+def _abstract_elements(el: ET.Element) -> list[ET.Element]:
+    """The <p> elements that _paragraphs reads."""
+    tag = _local(el.tag)
+    if tag in _LEFT_OUT or tag in _LEFT_OUT_OUTSIDE_P:
+        return []
+    if tag == "sec" and _local(el.get("sec-type", "")) in ("supplementary-material", "supplementary"):
+        return []
+    if tag == "p":
+        return [el]
+    return [p for c in el for p in _abstract_elements(c)]
+
+
+def read_paper(xml: bytes, one_tailed_words: tuple[str, ...] = ONE_TAILED_WORDS) -> PaperText:
+    """``paper_text``, with the abstract cut into the pieces a sentence cannot cross."""
+    paper = paper_text(xml, one_tailed_words)
+    meta = _article(parse_xml(xml))
+    for name in ("front", "article-meta"):
+        meta = (_children(meta, name) or [None])[0]
+    pieces: list[str] = []
+    for ab in _children(meta, "abstract"):
+        if (ab.get("abstract-type") or "").strip().lower() not in SKIPPED_ABSTRACT_TYPES:
+            pars = [p for p in _abstract_elements(ab) if element_text(p)]
+            for el in pars or [ab]:
+                pieces.extend(_pieces(el))
+    return replace(paper, abstract="\n".join(pieces))
+
+
 def _key(r: Reported) -> tuple:
     return (r.kind, r.df1, r.df2, r.stat, r.p_op, r.p_value)
 

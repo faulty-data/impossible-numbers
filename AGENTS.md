@@ -41,6 +41,9 @@ python -m venv .venv
 .venv\Scripts\python -m table_check check examples\regression-with-error.json
 ```
 
+If Windows says `python` is not found (it may point to the Microsoft Store instead), type `py` in its place on the
+first line. The other lines stay as they are.
+
 Calling the environment's own `python` by its path, as above, needs no activation step and works the same in every
 shell. Use it for every command in this file that starts with `python`.
 
@@ -62,26 +65,55 @@ Checking one paper is free and needs no API key. Nothing in this section uses on
   use its id as above. If it is not, or the address above answers "not found" (the paper is not open access), ask
   the person for the PDF.
 - *A PDF or a picture.* Use the typing route below.
+- *An XML file the person already has.* Use it as it is.
 
-**If the paper has XML**, run both screens on the file:
+**If the paper has XML**, run these three on the file, in this order:
 
 ```
 python -m jats_screens paper.xml
 python -m text_check scan paper.xml
+python -m wording_check paper.xml
 ```
 
 The first prints one line per flag; the README explains the code each line starts with. Run it again with `--json`
 to get the working behind each flag, and report that working rather than doing the division yourself. The second
 prints one line of JSON per result: report those whose `status` is `inconsistent` or `gross` as flags, and those
-whose `status` is `skip` as not tested, with the `reason`. Then, for each flag, open the paper (the XML you
+whose `status` is `skip` as not tested, with the `reason`. `in_abstract: true` on a result means the same result is
+also stated in the abstract; it is not a second result. Then, for each flag, open the paper (the XML you
 downloaded, and the PDF if you have it) and find the row. Report, flag by flag, whether the numbers
 the program used are the ones printed, in the columns the program assumed. Layout misreads are common (a p value
-that belongs to a different comparison, a column headed "t" that holds something else). A `C` flag does not
+that belongs to a different comparison, a column headed "t" that holds something else). A `text_check` result has no
+table row: find its sentence in the section the line names and report that sentence. A `C` flag does not
 depend on which group size the line shows: it means no whole group size fits, so a row total in place of a column
 total does not explain it. If the program seems to have taken a number from the wrong place, say so
 plainly beside the flag: that is reporting a misread, not clearing the flag. You report what you see; the person
 decides what to make of it. The screen says how many rows it tested but not which, so do not describe an unflagged
 number as checked.
+
+The third looks for a percentage change that can be read two ways. For most papers it prints
+nothing. Report each `unclear_wording` line under its own heading, as unclear wording: it is not a flag, and never
+say that its numbers cannot be true. A `no_match` line is not a result, since the two percentages may not be what the
+change refers to: do not report it as a flag or as unclear wording.
+
+**If the paper posts its data as a spreadsheet** (`.xlsx`, `.csv`, `.tsv` or `.dta`), ask the person for the files,
+or for the link and their go-ahead before you download anything. Then run
+`python -m data_check check FILE [FILE ...]` and report each line as printed, with the note the program prints. A
+result is never a finding until the person has looked at the file and the figure legend: ordinary layouts produce
+the same patterns (see [docs/data-files.md](docs/data-files.md)). Say what the program says it tested; a file with no
+result is not a file that passed. Beside each cell range, give the column heading, read from the file.
+
+Do not use the sentence "as printed, these cannot all be correct" for data-file results. Report the line as printed,
+with its note, and say it is a reason to open the file and read the legend. Rules 4 and 9 apply to these results as
+they do to flags. Instead of the list for tables further down, give the person this one:
+
+- Open the file and redo the arithmetic on two or three rows.
+- Read the figure legend and the methods for a described average, interpolation or normalisation.
+- Go through the ordinary readings in [docs/data-files.md](docs/data-files.md).
+- Look for a published correction or erratum to the paper.
+- Ask whether the paper's main claim rests on that figure.
+
+The numbered steps in [docs/rechecks.md](docs/rechecks.md) are for table and text results. They are not run for data
+files.
 
 **If you only have a PDF or a picture of a table**, type the table into the JSON format described in
 [docs/table-format.md](docs/table-format.md):
@@ -107,7 +139,9 @@ without spending money are 1 to 4, 6 to 8, 10 and 12 (6 to 10 through a lead fil
 kind of flag; the rules are listed in that file, and not every kind of flag has one. When a step cannot be run for
 this paper or this flag, say which and why. Do not let the person think it was done. Step 9 sends the paper's
 DOI to Crossref and OpenAlex: ask the person
-first. Step 5 costs money. Report which readings were tried, which fit, and which could not be tried.
+first. To look for a correction or retraction without a lead file, ask the person before sending the DOI out, then run
+`python -m lead_tools notices DOI` (free; sends the DOI to Crossref). Report its lines as printed; if it says none is
+listed, say that this is not proof there is none. Step 5 costs money. Report which readings were tried, which fit, and which could not be tried.
 
 Give them this list each time:
 
@@ -120,10 +154,11 @@ Give them this list each time:
 ## Checking many papers
 
 The full pipeline is described in [docs/pipeline.md](docs/pipeline.md). It needs a protocol that the person writes,
-freezes and posts publicly before any real paper is read, and it spends money on model calls. Do not start it, and
+freezes and posts publicly before any paper is read, and it spends money on model calls. Do not start it, and
 do not change `protocol/`, without the person's clear go-ahead and a dollar budget they name.
 
 ## How to report
 
-Lead with the result. For each flag give: the table and row, the numbers as printed, the arithmetic, and the
-sentence "as printed, these cannot all be correct". Then what you did not check. Keep it plain.
+Lead with the result. For each flag give: the table and row (for a `text_check` result, the section and the
+sentence), the numbers as printed, the arithmetic, and the sentence "as printed, these cannot all be correct". Data-file
+results are reported as described above, without that sentence. Then what you did not check. Keep it plain.

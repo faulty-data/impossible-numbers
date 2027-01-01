@@ -23,7 +23,7 @@ def test_one_tailed_flag():
     assert paper_text((F / "basic.xml").read_bytes()).one_tailed is False
 
 
-# Builder's own tests below.
+# Further tests.
 
 import pytest
 from text_check.jats import element_text, parse_xml
@@ -144,3 +144,63 @@ def test_bare_superscript_marker_after_number_dropped():
     assert one(b"It held, t(30) = 2.04, p = .05<sup>2</sup>.") == [("t", "30", ".05")]
     assert one(b"It held, t(40) = 5.10, p = 4.5 &#215; 10<sup>&#8722;3</sup>.") == [("t", "40", "4.5e-3")]
     assert one(b"Counts, &#967;<sup>2</sup>(1) = 3.84, p &lt; .05.") == [("chi2", "1", ".05")]
+
+
+# An abstract with no <p>: headings, sections and list items end a sentence.
+
+from text_check.jats import read_paper
+from text_check.recompute import classify
+
+_SENTENCE = "Sleep was longer after tea, t(38) = 2.10, p = .04."
+
+
+def _statuses(abstract: str, body: str = f"<p>{_SENTENCE}</p>"):
+    paper = read_paper(_doc(body, front=f"<abstract>{abstract}</abstract>"))
+    return [(r.section, classify(r, paper.one_tailed).status, classify(r, paper.one_tailed).reason)
+            for r in results(paper)]
+
+
+_BOTH_CONSISTENT = [("abstract", "consistent", ""), ("", "consistent", "")]
+
+
+@pytest.mark.parametrize("abstract", [
+    f"<sec><title>Corrected plant heights</title>{_SENTENCE}</sec>",
+    f"<title>Corrected plant heights</title>{_SENTENCE}",
+    f"<sec>Heights were corrected for pot size</sec><sec>{_SENTENCE}</sec>",
+    f"<sec>{_SENTENCE[:-1]}</sec><sec>Heights were corrected for pot size</sec>",
+    f"Heights were corrected for pot size<sec>{_SENTENCE}</sec>",
+])
+def test_abstract_without_p_does_not_glue_headings_and_sections(abstract):
+    assert _statuses(abstract) == _BOTH_CONSISTENT
+
+
+@pytest.mark.parametrize("abstract", [
+    f"With Bonferroni correction, {_SENTENCE[0].lower()}{_SENTENCE[1:]}",
+    f"<sec><title>Sleep</title>With Bonferroni correction, <italic>{_SENTENCE}</italic></sec>",
+    f"<p>With Bonferroni correction, {_SENTENCE}</p>",
+])
+def test_adjustment_word_in_the_same_sentence_still_skips(abstract):
+    assert _statuses(abstract)[0] == ("abstract", "skip", "adjusted")
+
+
+@pytest.mark.parametrize("abstract", [
+    "<p><list><list-item><p>Heights were corrected for pot size</p></list-item>"
+    f"<list-item><p>{_SENTENCE}</p></list-item></list></p>",
+    "<p>Two things were done<list><list-item><label>1</label><p>Heights were corrected for pot size</p></list-item>"
+    f"<list-item><p>{_SENTENCE}</p></list-item></list></p>",
+    f"<list><list-item>Heights were corrected for pot size</list-item><list-item>{_SENTENCE}</list-item></list>",
+])
+def test_list_items_in_an_abstract_are_separate_sentences(abstract):
+    assert _statuses(abstract) == _BOTH_CONSISTENT
+
+
+def test_headings_are_not_part_of_an_abstract_without_p():
+    paper = read_paper(_doc("", front="<abstract><title>Abstract</title><sec><title>Aim</title>Tea and sleep</sec>"
+                                      "<sec><title>Result</title>Longer <italic>sleep</italic>.</sec></abstract>"))
+    assert paper.abstract == "Tea and sleep\nLonger sleep."
+
+
+def test_an_abstract_of_plain_paragraphs_is_read_as_paper_text_reads_it():
+    xml = _doc("<p>Tea.</p>", front="<abstract><sec><title>Aim</title><p>Sleep <sup>2</sup> and <italic>tea</italic>."
+                                    "</p><p>Plants <xref ref-type='bibr'>3</xref>grew.</p></sec></abstract>")
+    assert read_paper(xml) == paper_text(xml)

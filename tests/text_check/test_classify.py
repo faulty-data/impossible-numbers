@@ -65,7 +65,7 @@ from text_check.recompute import ADJUST_WORDS, _sig4
 
 
 def test_adjust_words_exact_list():
-    # Amended by the maintainer after the builder's list of ways a correct sentence could be flagged.
+    # Amended by the maintainer after a list of ways a correct sentence could be flagged.
     assert ADJUST_WORDS == (
         "bonferroni", "holm", "hochberg", "sidak", "tukey", "scheff", "dunnett", "dunn's", "dunn test",
         "games-howell", "newman", "keuls", "lsd", "greenhouse", "huynh", "fdr", "benjamini", "false discovery",
@@ -98,7 +98,7 @@ def test_skip_has_no_range():
     assert (v.computed, v.tails_used, v.sentence_out) == (None, "", "")
 
 
-# Maintainer's amendment tests (after the builder's report).
+# Maintainer's amendment tests (after a report on the first version).
 
 def _S(sentence, kind="t", stat="1.70", df1="45", df2=None, op="=", v=".03"):
     return Reported(kind, df1, df2, stat, op, v, f"p {op} {v}", "", sentence, "body")

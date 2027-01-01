@@ -60,7 +60,7 @@ def test_calibrate_command(tmp_path, capsys):
     args = ["calibrate", str(tmp_path / "truth"), "--perfect", "--json", str(tmp_path / "cal.json"), "--protocol", "protocol/protocol.toml"]
     assert main(args) == 0 and "Gate 1: passed" in capsys.readouterr().out
     d = json.loads((tmp_path / "cal.json").read_text(encoding="utf-8"))
-    assert d["gate1_pass"] is True and len(d["protocol_sha256"]) == 64 and d["checker"].startswith("0.1.0+") and str(tmp_path) not in json.dumps(d)
+    assert d["gate1_pass"] is True and len(d["protocol_sha256"]) == 64 and d["checker"].startswith("0.2.0+") and str(tmp_path) not in json.dumps(d)
     write_suite(generate_suite(seed=11, n_tables=4), tmp_path / "few")      # too few tables to plant every kind of error
     assert main(["calibrate", str(tmp_path / "few" / "truth"), "--perfect", "--protocol", "protocol/protocol.toml"]) == 1
 from table_check.synth.instructions import generate_instruction_pages

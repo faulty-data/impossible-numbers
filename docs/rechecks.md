@@ -18,7 +18,7 @@ The rule throughout: **every doubt goes the paper's way.** A reading that cannot
 | 6. Two sources | Each quoted number must be found in both the publisher's XML and the PDF text | `lead_tools/sources.py` |
 | 7. Recompute | The claim is recomputed by a second, separate rule library from the quoted numbers alone | `lead_tools/rules.py` |
 | 8. Innocent readings | Every reading in the table below is tried | `lead_tools/innocent.py` |
-| 9. Corrections | Crossref and OpenAlex are asked for a correction, erratum or retraction of the paper | `lead_tools/notices.py`, `table_check verify` |
+| 9. Corrections | Crossref and OpenAlex are asked for a correction, erratum or retraction of the paper. Without a lead file, `python -m lead_tools notices DOI` asks Crossref alone, free; none listed is not proof there is none | `lead_tools/notices.py`, `table_check verify` |
 | 10. Main claim | Does a sentence of the abstract, title or conclusions rest on the flagged number? Many flags are in side results | `lead_tools/main_claim.py`, `table_check key-results` |
 | 11. Shared data | The places where the paper says its data are posted are listed (nothing is downloaded), so that a person can refit the result from the data by hand | `table_check key-results`; `harvest_tools/refits/ols.py` is a small helper for a refit |
 | 12. A person's eyes | A page of picture crops from the PDF, each number boxed, for a person to confirm the numbers are printed as quoted | `python -m lead_tools.phone_page` |
@@ -101,6 +101,30 @@ looks at it.
 
 Readings whose names end in an input or a level (for example "the interval is at 90%", or more rounding on one
 named number) are listed once, by their beginning.
+
+## Ordinary readings for data-file results
+
+Results of `python -m data_check check` do not go through the steps above, and the code does not try these readings.
+Check them by hand, in the file, the figure legend and the methods. What each rule reports is in
+[data-files.md](data-files.md).
+
+For averaged columns:
+
+- running or overlapping averages shown as columns
+- gaps filled in by interpolation, or single rows or columns filled in from their neighbours
+- an overall average built from a group average and a single repeat
+- an average of the first two repeats beside the average of all three
+- midvalues of pairs (crossing tables), and midpoints between layer edges
+- a control column typed twice, with an average after each pair
+- unlabelled summary columns
+- unit conversions
+- the same data shown for two figures
+
+For groups of three in a perfect line:
+
+- values rebuilt from a mean and a spread, for example a mean with that value plus and minus an error
+- two repeats beside their average in a layout the fixed-position test did not catch, such as many very small tables
+  that change layout
 
 ## What these steps cannot do
 

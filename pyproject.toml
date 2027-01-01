@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "impossible-numbers"
-version = "0.1.0"
+version = "0.2.0"
 description = "Checks whether the numbers printed in a research paper can all be true at once."
 readme = "README.md"
 license = "MIT"
@@ -42,6 +42,7 @@ packages = [
     "table_check.synth",
     "table_check.verify",
     "text_check",
+    "wording_check",
     "lead_tools",
     "pool_reports",
     "harvest_tools",

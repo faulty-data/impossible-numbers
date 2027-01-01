@@ -102,7 +102,7 @@ def test_no_motive_words_in_the_new_code():
 def test_new_output_folders_are_ignored_by_git():
     lines = Path(".gitignore").read_text(encoding="utf-8").splitlines()
     assert "/tables_out/" in lines and "/calibration_out/" in lines
-# ---- added by the builder (the key check, the help line, the exit code of a refused count)
+# ---- added later (the key check, the help line, the exit code of a refused count)
 @needs_pdf
 def test_route_tables_refuses_without_the_key_and_routes_with_a_fake_client(tmp_path, capsys, listed, monkeypatch):
     from table_check.llm.client import FakeClient, Reply
